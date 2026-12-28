@@ -15,7 +15,7 @@ from vdb_rag.app import Services, services
 from vdb_rag.ingest import Document, ingest
 from vdb_rag.text import normalize
 
-app = FastAPI(title="vDB MariaDB Vector RAG (Vietnamese)", version="0.1.0")
+app = FastAPI(title="vDB MariaDB Vector RAG (Vietnamese)", version="0.1.1")
 
 
 def get_services() -> Iterator[Services]:

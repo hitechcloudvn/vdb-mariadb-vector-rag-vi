@@ -21,7 +21,7 @@ OpenAI-compatible **HiTechCloud AI gateway** for embeddings, chat and rerank.
 |---|---|
 | Vietnamese text handling | NFC normalisation (mixed NFC/NFD input), diacritic folding, sentence splitting that keeps abbreviations such as `TP.`/`PGS.`, sentence-based chunks with overlap |
 | Ingestion | Markdown, plain text, PDF (optional extra `[pdf]`) |
-| Storage | One InnoDB table: `VECTOR(n)` column, `VECTOR INDEX (embedding) M=8 DISTANCE=cosine`, `FULLTEXT (title, content)`, collation `utf8mb4_uca1400_vietnamese_ai_ci` |
+| Storage | One InnoDB table: `VECTOR(n)` column, `VECTOR INDEX (embedding) M=8 DISTANCE=cosine`, `FULLTEXT (title, content)`, collation `utf8mb4_uca1400_ai_ci` |
 | Retrieval | Hybrid: vector nearest neighbours + FULLTEXT (diacritic-insensitive: `pho bo` finds `phở bò`), fused with Reciprocal Rank Fusion, optional `/rerank` |
 | Answers | Numbered citations `[1]`; with a chat model via the gateway, or an extractive offline answer |
 | Embedders | `HiTechCloudEmbedder` (gateway `/embeddings`) and deterministic `HashEmbedder` for tests/offline |
@@ -118,7 +118,7 @@ CREATE TABLE rag_chunks (
   UNIQUE KEY uq_doc_chunk (doc_id, chunk_no),
   FULLTEXT KEY ft_text (title, content),
   VECTOR INDEX vx_embedding (embedding) M=8 DISTANCE=cosine
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_vietnamese_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 -- nearest neighbours (served by the vector index)
 SELECT doc_id, content FROM rag_chunks
@@ -130,7 +130,10 @@ Notes:
 * **Short Vietnamese words.** InnoDB FULLTEXT ignores words shorter than `innodb_ft_min_token_size`
   (default 3), which drops syllables like `bò`, `Hà`. The compose file sets it to 2. On a managed
   server ask for this setting or rely on the vector side of the hybrid search.
-* **Diacritics.** The `_ai_ci` (accent-insensitive, case-insensitive) collation lets `pho bo` match `phở bò`.
+* **Diacritics.** `utf8mb4_uca1400_ai_ci` (accent- and case-insensitive) lets `pho bo` match `phở bò`
+  and `da lat` match `Đà Lạt`. The Vietnamese collation `utf8mb4_uca1400_vietnamese_ai_ci` would not:
+  it ignores only tone marks and treats `ă â đ ê ô ơ ư` as separate letters (right for sorting
+  names, wrong for mark-free search).
 * **Dimensions.** A table is created for one vector width; use a separate `VDB_RAG_TABLE` per embedding model.
 
 ## Development

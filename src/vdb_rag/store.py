@@ -12,7 +12,9 @@ from pymysql.connections import Connection
 
 MIN_VECTOR_VERSION = (11, 7)
 _TABLE_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,63}$")
-COLLATION = "utf8mb4_uca1400_vietnamese_ai_ci"
+# Root UCA 14.0.0, accent- and case-insensitive: "pho" = "phở", "dao" = "Đào".
+# (utf8mb4_uca1400_vietnamese_ai_ci treats ă â đ ê ô ơ ư as separate letters and would not.)
+COLLATION = "utf8mb4_uca1400_ai_ci"
 
 
 class UnsupportedServerError(RuntimeError):

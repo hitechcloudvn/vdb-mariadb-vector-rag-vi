@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "vdb-mariadb-vector-rag-vi"
-version = "0.1.0"
+version = "0.1.1"
 description = "Vietnamese RAG starter kit on MariaDB Vector with the HiTechCloud AI gateway"
 readme = "README.md"
 requires-python = ">=3.10"

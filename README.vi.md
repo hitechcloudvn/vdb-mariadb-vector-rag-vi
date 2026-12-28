@@ -21,7 +21,7 @@ HiTechCloud** tương thích OpenAI cho embedding, chat và rerank.
 |---|---|
 | Xử lý tiếng Việt | Chuẩn hoá NFC (đầu vào lẫn NFC/NFD), bỏ dấu để so khớp, tách câu giữ nguyên chữ viết tắt như `TP.`/`PGS.`, chia đoạn theo câu có chồng lấn |
 | Nạp tài liệu | Markdown, văn bản thuần, PDF (gói tuỳ chọn `[pdf]`) |
-| Lưu trữ | Một bảng InnoDB: cột `VECTOR(n)`, `VECTOR INDEX (embedding) M=8 DISTANCE=cosine`, `FULLTEXT (title, content)`, collation `utf8mb4_uca1400_vietnamese_ai_ci` |
+| Lưu trữ | Một bảng InnoDB: cột `VECTOR(n)`, `VECTOR INDEX (embedding) M=8 DISTANCE=cosine`, `FULLTEXT (title, content)`, collation `utf8mb4_uca1400_ai_ci` |
 | Truy xuất | Lai: láng giềng gần nhất theo vector + FULLTEXT (không phân biệt dấu: `pho bo` tìm ra `phở bò`), hợp nhất bằng Reciprocal Rank Fusion, tuỳ chọn `/rerank` |
 | Trả lời | Trích dẫn đánh số `[1]`; dùng mô hình chat qua cổng AI, hoặc trả lời trích xuất khi chạy offline |
 | Embedder | `HiTechCloudEmbedder` (cổng `/embeddings`) và `HashEmbedder` tất định cho kiểm thử/offline |
@@ -118,7 +118,7 @@ CREATE TABLE rag_chunks (
   UNIQUE KEY uq_doc_chunk (doc_id, chunk_no),
   FULLTEXT KEY ft_text (title, content),
   VECTOR INDEX vx_embedding (embedding) M=8 DISTANCE=cosine
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_vietnamese_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 -- láng giềng gần nhất (dùng chỉ mục vector)
 SELECT doc_id, content FROM rag_chunks
@@ -130,7 +130,10 @@ Lưu ý:
 * **Từ tiếng Việt ngắn.** InnoDB FULLTEXT bỏ qua từ ngắn hơn `innodb_ft_min_token_size` (mặc định 3),
   làm mất các âm tiết như `bò`, `Hà`. File compose đặt giá trị 2. Trên máy chủ được quản lý, hãy đề
   nghị cấu hình này hoặc dựa vào phần vector của tìm kiếm lai.
-* **Dấu tiếng Việt.** Collation `_ai_ci` (không phân biệt dấu và hoa thường) giúp `pho bo` khớp `phở bò`.
+* **Dấu tiếng Việt.** `utf8mb4_uca1400_ai_ci` (không phân biệt dấu và hoa thường) giúp `pho bo` khớp
+  `phở bò` và `da lat` khớp `Đà Lạt`. Collation tiếng Việt `utf8mb4_uca1400_vietnamese_ai_ci` thì không:
+  nó chỉ bỏ qua dấu thanh và coi `ă â đ ê ô ơ ư` là chữ cái riêng (đúng cho sắp xếp tên, không hợp
+  với tìm kiếm không dấu).
 * **Số chiều.** Mỗi bảng ứng với một độ rộng vector; mỗi mô hình embedding nên dùng một `VDB_RAG_TABLE` riêng.
 
 ## Phát triển

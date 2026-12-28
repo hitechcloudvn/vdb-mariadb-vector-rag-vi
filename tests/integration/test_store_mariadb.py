@@ -21,7 +21,7 @@ def test_schema_has_vector_and_fulltext_indexes(store: VectorStore, conn: Connec
     ddl = str(row[1])
     assert "VECTOR KEY `vx_embedding`" in ddl and "FULLTEXT KEY" in ddl
     assert "`embedding` vector(256)" in ddl
-    assert COLLATION in ddl or "uca1400_vietnamese_ai_ci" in ddl
+    assert COLLATION in ddl
 
 
 def test_create_schema_is_idempotent(store: VectorStore) -> None:
@@ -50,6 +50,9 @@ def test_vector_search_finds_topic(loaded: VectorStore, embedder: HashEmbedder) 
 def test_fulltext_is_diacritic_insensitive(loaded: VectorStore) -> None:
     hits = loaded.fulltext_search("pho bo", 3)
     assert hits and hits[0].doc_id == "pho.md"
+    # "pho" alone must match "phở" (ơ is a separate letter in the Vietnamese collation).
+    assert loaded.fulltext_search("pho", 3)[0].doc_id == "pho.md"
+    assert loaded.fulltext_search("da lat", 3)[0].doc_id == "da-lat.md"
     hits = loaded.fulltext_search("vinh ha long", 3)
     assert hits and hits[0].doc_id == "vinh-ha-long.md"
 
