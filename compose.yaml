@@ -1,0 +1,27 @@
+# Local MariaDB 11.8 LTS for MariaDB Vector development.
+# In production use a vDB MariaDB 11.8 LTS instance; only the DSN changes.
+services:
+  mariadb:
+    image: mariadb:11.8
+    command:
+      # Vietnamese syllables are short ("bò", "Hà"); the InnoDB default (3) would skip them.
+      - --innodb-ft-min-token-size=2
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_uca1400_vietnamese_ai_ci
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+      MARIADB_DATABASE: rag
+      MARIADB_USER: rag
+      MARIADB_PASSWORD: ${RAG_DB_PASSWORD:?set RAG_DB_PASSWORD}
+    ports:
+      - "127.0.0.1:3306:3306"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    volumes:
+      - rag-data:/var/lib/mysql
+
+volumes:
+  rag-data:

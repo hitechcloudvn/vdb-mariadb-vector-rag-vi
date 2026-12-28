@@ -1,0 +1,107 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e '.[dev]'
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy
+
+  unit:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e '.[dev]'
+      - run: pytest -m "not integration" -v
+
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Started with `docker run` (not `services:`) because the server needs
+      # --innodb-ft-min-token-size=2 for short Vietnamese syllables.
+      - name: Start MariaDB 11.8
+        run: |
+          docker run -d --name mariadb -p 3306:3306 \
+            -e MARIADB_ROOT_PASSWORD=ci-root-pw -e MARIADB_DATABASE=rag \
+            -e MARIADB_USER=rag -e MARIADB_PASSWORD=ci-rag-pw \
+            --health-cmd "healthcheck.sh --connect --innodb_initialized" \
+            --health-interval 5s --health-retries 30 \
+            mariadb:11.8 --innodb-ft-min-token-size=2
+          for _ in $(seq 60); do
+            [ "$(docker inspect -f '{{.State.Health.Status}}' mariadb)" = healthy ] && exit 0
+            sleep 2
+          done
+          docker logs mariadb; exit 1
+      - run: pip install -e '.[dev]'
+      - run: pytest -m integration -v
+        env:
+          VDB_RAG_TEST_DSN: mariadb://rag:ci-rag-pw@127.0.0.1:3306/rag
+      - name: CLI smoke test
+        env:
+          VDB_RAG_DSN: mariadb://rag:ci-rag-pw@127.0.0.1:3306/rag
+          VDB_RAG_EMBEDDER: hash
+        run: |
+          vdb-rag ingest corpus/vi
+          vdb-rag search "pho bo ha noi" | head -n 3
+          vdb-rag ask "Fansipan cao bao nhiêu mét?" | tee answer.txt
+          grep -q "3.143" answer.txt
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install build
+      - run: python -m build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Install gitleaks
+        run: |
+          curl -sSfL -o gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+      - run: ./gitleaks git --no-banner --redact -v .
+
+  policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Forbidden strings
+        run: |
+          if git grep -nIiE 'REDACTED' -- ':!.github/workflows/ci.yml'; then
+            echo "::error::forbidden string found"; exit 1
+          fi
