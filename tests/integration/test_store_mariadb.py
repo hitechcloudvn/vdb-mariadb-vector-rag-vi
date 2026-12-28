@@ -19,7 +19,7 @@ def test_schema_has_vector_and_fulltext_indexes(store: VectorStore, conn: Connec
         row = cur.fetchone()
     assert row is not None
     ddl = str(row[1])
-    assert "VECTOR INDEX" in ddl and "FULLTEXT KEY" in ddl
+    assert "VECTOR KEY `vx_embedding`" in ddl and "FULLTEXT KEY" in ddl
     assert "`embedding` vector(256)" in ddl
     assert COLLATION in ddl or "uca1400_vietnamese_ai_ci" in ddl
 
