@@ -1,14 +1,26 @@
-> [English](README.md) | **Tiếng Việt**
+<p align="center"><img src="docs/presentation/images/banner-vi.png" alt="RAG tiếng Việt trên MariaDB Vector: Tìm kiếm và hỏi đáp trên tài liệu tiếng Việt, văn bản và vector cùng một bảng MariaDB"></p>
 
-# vdb-mariadb-vector-rag-vi
+# RAG tiếng Việt trên MariaDB Vector
 
-[![CI](https://github.com/hitechcloudvn/vdb-mariadb-vector-rag-vi/actions/workflows/ci.yml/badge.svg)](https://github.com/hitechcloudvn/vdb-mariadb-vector-rag-vi/actions/workflows/ci.yml)
+[English](README.md) · **Tiếng Việt**
 
-Bộ khởi tạo **RAG tiếng Việt (truy xuất tăng cường sinh) trên MariaDB Vector**, dùng **cổng AI
-HiTechCloud** tương thích OpenAI cho embedding, chat và rerank.
+Bộ khởi tạo cho lập trình viên xây RAG (truy xuất tăng cường sinh) trên tài liệu tiếng Việt. Văn bản, chỉ mục toàn văn và vector nằm chung một bảng MariaDB 11.8, không cần chạy thêm cơ sở dữ liệu vector. Embedding, chat và rerank dùng cổng AI HiTechCloud tương thích OpenAI, hoặc dùng embedder offline khi phát triển. Có sẵn gói Python, CLI và demo FastAPI. Cần Python 3.10 trở lên.
 
-> Dự án độc lập của HiTechCloud. Không phải sản phẩm chính thức của, và không được MariaDB
-> Foundation hay MariaDB plc bảo trợ. MariaDB là nhãn hiệu của MariaDB plc / MariaDB Foundation.
+> Dự án độc lập của HiTechCloud. Không phải sản phẩm chính thức của, và không được MariaDB Foundation hay MariaDB plc bảo trợ. MariaDB là nhãn hiệu của MariaDB plc / MariaDB Foundation.
+
+**Showcase**: [tính năng, luồng xử lý, thành phần](docs/presentation/SHOWCASE.vi.md) · **Bài giới thiệu**: [PowerPoint](docs/presentation/vdb-mariadb-vector-rag-vi-vi.pptx), [PDF](docs/presentation/vdb-mariadb-vector-rag-vi-vi.pdf)
+
+<p align="center"><img src="docs/presentation/images/features-vi.png" alt="Bộ này xử lý giúp bạn những gì: Xử lý tiếng Việt; Một bảng duy nhất; Tìm kiếm lai; Trả lời có trích dẫn; Chạy được offline; CLI, API và thư viện"></p>
+
+<p align="center">
+<img src="docs/presentation/images/shot-docs.png" width="98%" alt="Demo FastAPI: nạp tài liệu, tìm kiếm và hỏi, chạy trên máy">
+</p>
+
+## Cách hoạt động
+
+<p align="center"><img src="docs/presentation/images/flow-vi.png" alt="Nạp tài liệu → Tạo embedding → Lưu → Tìm kiếm → Trả lời"></p>
+
+## Phiên bản MariaDB
 
 > [!IMPORTANT]
 > **Phiên bản MariaDB.** MariaDB Vector cần MariaDB 11.8 trở lên. vDB MariaDB có bản 11.8 LTS (cùng
@@ -51,7 +63,7 @@ Hash embedder chỉ đo mức trùng từ. Muốn tìm kiếm theo ngữ nghĩa 
 
 Cổng AI tương thích OpenAI và đang được triển khai dần. Tạo khoá tại
 <https://ai-hub.hitechcloud.vn> (tài liệu: <https://developers.hitechcloud.vn/ai-hub>).
-Tên mô hình **không** được viết cứng trong mã — hãy liệt kê rồi chọn:
+Tên mô hình **không** được viết cứng trong mã: hãy liệt kê rồi chọn:
 
 ```bash
 export HITECHCLOUD_AI_KEY=...          # không bao giờ commit khoá
@@ -138,6 +150,8 @@ Lưu ý:
 
 ## Phát triển
 
+[![CI](https://github.com/hitechcloudvn/vdb-mariadb-vector-rag-vi/actions/workflows/ci.yml/badge.svg)](https://github.com/hitechcloudvn/vdb-mariadb-vector-rag-vi/actions/workflows/ci.yml)
+
 ```bash
 pip install -e '.[dev]'
 ruff check . && ruff format --check . && mypy
@@ -150,9 +164,13 @@ CI chạy lint, kiểm tra kiểu, kiểm thử đơn vị và kiểm thử tíc
 
 ## Liên quan
 
-* vDB MariaDB (MariaDB được quản lý bởi HiTechCloud): <https://hitechcloud.vn/vdb-mariadb/> — xem giá hiện hành trên trang sản phẩm; đặt mua trong cổng khách hàng <https://my.hitechcloud.vn>.
+* vDB MariaDB (MariaDB được quản lý bởi HiTechCloud): <https://hitechcloud.vn/vdb-mariadb/>; xem giá hiện hành trên trang sản phẩm; đặt mua trong cổng khách hàng <https://my.hitechcloud.vn>.
 * Plugin AI và máy chủ MCP chính thức của MariaDB: <https://github.com/mariadb/ai-plugins>.
 
 ## Giấy phép
 
-Apache-2.0 — xem [LICENSE](LICENSE). Bộ văn bản mẫu trong `corpus/` là nội dung tự viết cho dự án này.
+Apache-2.0, xem [LICENSE](LICENSE). Bộ văn bản mẫu trong `corpus/` là nội dung tự viết cho dự án này.
+
+## Tài liệu dự án
+
+[Giấy phép](LICENSE) · [Chính sách bảo mật](SECURITY.md) · [Đóng góp](CONTRIBUTING.md) · [Quy tắc ứng xử](CODE_OF_CONDUCT.md) · [Hỗ trợ](SUPPORT.md) · [Nhật ký thay đổi](CHANGELOG.md)
