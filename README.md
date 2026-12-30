@@ -1,14 +1,26 @@
-> **English** | [Tiếng Việt](README.vi.md)
+<p align="center"><img src="docs/presentation/images/banner-en.png" alt="Vietnamese RAG on MariaDB Vector: Search and question answering over Vietnamese documents with one MariaDB table for text and vectors"></p>
 
-# vdb-mariadb-vector-rag-vi
+# Vietnamese RAG on MariaDB Vector
 
-[![CI](https://github.com/hitechcloudvn/vdb-mariadb-vector-rag-vi/actions/workflows/ci.yml/badge.svg)](https://github.com/hitechcloudvn/vdb-mariadb-vector-rag-vi/actions/workflows/ci.yml)
+**English** · [Tiếng Việt](README.vi.md)
 
-Starter kit for **Vietnamese retrieval-augmented generation (RAG) on MariaDB Vector**, using the
-OpenAI-compatible **HiTechCloud AI gateway** for embeddings, chat and rerank.
+A starter kit for developers who build retrieval-augmented generation (RAG) over Vietnamese documents. Text, full-text index and vectors live in one MariaDB 11.8 table, so there is no separate vector database to run. Embeddings, chat and rerank use the OpenAI-compatible HiTechCloud AI gateway, or an offline embedder while you develop. Comes with a Python package, a CLI and a FastAPI demo. Python 3.10 or later.
 
-> Independent project by HiTechCloud. Not an official product of, and not endorsed by, the MariaDB
-> Foundation or MariaDB plc. MariaDB is a trademark of MariaDB plc / MariaDB Foundation.
+> Independent project by HiTechCloud. Not an official product of, and not endorsed by, the MariaDB Foundation or MariaDB plc. MariaDB is a trademark of MariaDB plc / MariaDB Foundation.
+
+**Showcase**: [features, flow, components](docs/presentation/SHOWCASE.md) · **Overview deck**: [PowerPoint](docs/presentation/vdb-mariadb-vector-rag-vi-en.pptx), [PDF](docs/presentation/vdb-mariadb-vector-rag-vi-en.pdf)
+
+<p align="center"><img src="docs/presentation/images/features-en.png" alt="What the kit handles for you: Vietnamese text handling; One table; Hybrid search; Cited answers; Works offline; CLI, API and library"></p>
+
+<p align="center">
+<img src="docs/presentation/images/shot-docs.png" width="98%" alt="FastAPI demo: documents, search and ask, local run">
+</p>
+
+## How it works
+
+<p align="center"><img src="docs/presentation/images/flow-en.png" alt="Ingest → Embed → Store → Search → Answer"></p>
+
+## MariaDB version
 
 > [!IMPORTANT]
 > **MariaDB version.** MariaDB Vector needs MariaDB 11.8+. vDB MariaDB offers 11.8 LTS (as well as
@@ -51,7 +63,7 @@ The hash embedder only measures word overlap. For real semantic search switch to
 
 The gateway is OpenAI-compatible and currently in rollout. Create a key at
 <https://ai-hub.hitechcloud.vn> (docs: <https://developers.hitechcloud.vn/ai-hub>).
-Model names are **not** hard-coded — list them and pick one:
+Model names are **not** hard-coded. List them and pick one:
 
 ```bash
 export HITECHCLOUD_AI_KEY=...          # never commit it
@@ -138,6 +150,8 @@ Notes:
 
 ## Development
 
+[![CI](https://github.com/hitechcloudvn/vdb-mariadb-vector-rag-vi/actions/workflows/ci.yml/badge.svg)](https://github.com/hitechcloudvn/vdb-mariadb-vector-rag-vi/actions/workflows/ci.yml)
+
 ```bash
 pip install -e '.[dev]'
 ruff check . && ruff format --check . && mypy
@@ -150,9 +164,13 @@ CI runs lint, type checks, unit tests and integration tests against `mariadb:11.
 
 ## Related
 
-* vDB MariaDB (managed MariaDB by HiTechCloud): <https://hitechcloud.vn/en/vdb-mariadb/> — see current prices on the product page; order in the customer portal <https://my.hitechcloud.vn>.
+* vDB MariaDB (managed MariaDB by HiTechCloud): <https://hitechcloud.vn/en/vdb-mariadb/>; see current prices on the product page; order in the customer portal <https://my.hitechcloud.vn>.
 * Official MariaDB AI plugins and MCP server: <https://github.com/mariadb/ai-plugins>.
 
 ## License
 
-Apache-2.0 — see [LICENSE](LICENSE). The sample corpus in `corpus/` is original text written for this project.
+Apache-2.0, see [LICENSE](LICENSE). The sample corpus in `corpus/` is original text written for this project.
+
+## Project documents
+
+[License](LICENSE) · [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Support](SUPPORT.md) · [Changelog](CHANGELOG.md)
